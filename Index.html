@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Impostos - Importação</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .container {
+        background: white;
+        border-radius: 20px;
+        padding: 40px 35px;
+        max-width: 450px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    h1 {
+        color: #667eea;
+        font-size: 1.8em;
+        margin-bottom: 8px;
+        text-align: center;
+    }
+    
+    .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 0.95em;
+    }
+    
+    .alert {
+        background: #FFF3CD;
+        border-left: 4px solid #FFC107;
+        padding: 12px 15px;
+        margin-bottom: 25px;
+        border-radius: 6px;
+        font-size: 0.9em;
+        color: #856404;
+    }
+    
+    .alert strong {
+        display: block;
+        margin-bottom: 4px;
+    }
+    
+    .input-group {
+        margin-bottom: 20px;
+    }
+    
+    label {
+        display: block;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 0.95em;
+    }
+    
+    .input-wrapper {
+        position: relative;
+    }
+    
+    .currency-symbol {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #666;
+        font-weight: 600;
+    }
+    
+    input {
+        width: 100%;
+        padding: 14px 15px 14px 35px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1.1em;
+        transition: border-color 0.3s;
+        font-family: inherit;
+    }
+    
+    input:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+    
+    .state-select {
+        padding: 14px 15px;
+        padding-left: 15px;
+    }
+    
+    button {
+        width: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 10px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s, box-shadow 0.3s;
+        margin-top: 10px;
+    }
+    
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    button:active {
+        transform: translateY(0);
+    }
+    
+    .result {
+        margin-top: 30px;
+        padding: 25px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        display: none;
+    }
+    
+    .result.show {
+        display: block;
+        animation: slideIn 0.4s ease;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .result-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #e0e0e0;
+        font-size: 0.95em;
+    }
+    
+    .result-item:last-child {
+        border-bottom: none;
+    }
+    
+    .result-label {
+        color: #555;
+        font-weight: 500;
+    }
+    
+    .result-value {
+        color: #333;
+        font-weight: 700;
+    }
+    
+    .total-section {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 3px solid #667eea;
+    }
+    
+    .total-label {
+        font-size: 1.1em;
+        color: #667eea;
+        font-weight: 700;
+    }
+    
+    .total-value {
+        font-size: 1.4em;
+        color: #667eea;
+        font-weight: 700;
+    }
+    
+    .exempt-message {
+        background: #D4EDDA;
+        color: #155724;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 1.05em;
+        border: 2px solid #28a745;
+    }
+    
+    .exempt-message .icon {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    @media (max-width: 480px) {
+        .container {
+            padding: 30px 20px;
+        }
+        
+        h1 {
+            font-size: 1.5em;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Calculadora de Impostos</h1>
+        <p class="subtitle">Descubra quanto você pagará de imposto</p>
+
+```
+    <div class="alert">
+        <strong>✅ Compras até $50 são ISENTAS!</strong>
+        Acima de $50, impostos podem chegar a 100%
+    </div>
+    
+    <div class="input-group">
+        <label for="productValue">Valor do Produto (USD)</label>
+        <div class="input-wrapper">
+            <span class="currency-symbol">$</span>
+            <input type="number" id="productValue" placeholder="100.00" step="0.01" min="0">
+        </div>
+    </div>
+    
+    <div class="input-group">
+        <label for="shippingValue">Valor do Frete (USD)</label>
+        <div class="input-wrapper">
+            <span class="currency-symbol">$</span>
+            <input type="number" id="shippingValue" placeholder="20.00" step="0.01" min="0" value="20">
+        </div>
+    </div>
+    
+    <div class="input-group">
+        <label for="state">Seu Estado</label>
+        <select id="state" class="input-wrapper state-select" style="width: 100%; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1.1em;">
+            <option value="17">São Paulo (ICMS 18%)</option>
+            <option value="17">Rio de Janeiro (ICMS 18%)</option>
+            <option value="17">Minas Gerais (ICMS 18%)</option>
+            <option value="17">Bahia (ICMS 19%)</option>
+            <option value="17">Paraná (ICMS 19%)</option>
+            <option value="17">Rio Grande do Sul (ICMS 17%)</option>
+            <option value="17">Outros Estados (ICMS 17-18%)</option>
+        </select>
+    </div>
+    
+    <button onclick="calculate()">Calcular Impostos</button>
+    
+    <div id="result" class="result"></div>
+</div>
+
+<script>
+    const USD_TO_BRL = 5.80; // Taxa de câmbio aproximada
+    
+    function calculate() {
+        const productValue = parseFloat(document.getElementById('productValue').value) || 0;
+        const shippingValue = parseFloat(document.getElementById('shippingValue').value) || 0;
+        const icmsRate = parseFloat(document.getElementById('state').value) / 100;
+        
+        const resultDiv = document.getElementById('result');
+        
+        if (productValue <= 0) {
+            alert('Por favor, insira o valor do produto');
+            return;
+        }
+        
+        const totalUSD = productValue + shippingValue;
+        
+        // Se for até $50, é isento
+        if (totalUSD <= 50) {
+            resultDiv.innerHTML = `
+                <div class="exempt-message">
+                    <span class="icon">🎉</span>
+                    <div>ISENTO DE IMPOSTOS!</div>
+                    <div style="margin-top: 10px; font-size: 0.9em; font-weight: 400;">
+                        Compras até $50 não pagam imposto de importação
+                    </div>
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #28a745;">
+                        <strong>Custo Total: R$ ${(totalUSD * USD_TO_BRL).toFixed(2)}</strong>
+                    </div>
+                </div>
+            `;
+            resultDiv.classList.add('show');
+            return;
+        }
+        
+        // Cálculo dos impostos
+        const importTax = totalUSD * 0.60; // 60% de Imposto de Importação
+        const baseICMS = totalUSD + importTax;
+        const icms = baseICMS * icmsRate;
+        const totalTaxes = importTax + icms;
+        const totalWithTaxes = totalUSD + totalTaxes;
+        
+        // Conversão para BRL
+        const productBRL = productValue * USD_TO_BRL;
+        const shippingBRL = shippingValue * USD_TO_BRL;
+        const importTaxBRL = importTax * USD_TO_BRL;
+        const icmsBRL = icms * USD_TO_BRL;
+        const totalTaxesBRL = totalTaxes * USD_TO_BRL;
+        const totalBRL = totalWithTaxes * USD_TO_BRL;
+        
+        resultDiv.innerHTML = `
+            <div class="result-item">
+                <span class="result-label">Valor do Produto</span>
+                <span class="result-value">R$ ${productBRL.toFixed(2)}</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Frete Internacional</span>
+                <span class="result-value">R$ ${shippingBRL.toFixed(2)}</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Imposto de Importação (60%)</span>
+                <span class="result-value">R$ ${importTaxBRL.toFixed(2)}</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">ICMS (${(icmsRate * 100).toFixed(0)}%)</span>
+                <span class="result-value">R$ ${icmsBRL.toFixed(2)}</span>
+            </div>
+            <div class="result-item" style="background: #fff3cd; margin: 15px -25px; padding: 12px 25px; border-radius: 8px;">
+                <span class="result-label" style="color: #856404;">Total de Impostos</span>
+                <span class="result-value" style="color: #856404;">R$ ${totalTaxesBRL.toFixed(2)}</span>
+            </div>
+            <div class="total-section">
+                <div class="result-item">
+                    <span class="total-label">💳 CUSTO TOTAL</span>
+                    <span class="total-value">R$ ${totalBRL.toFixed(2)}</span>
+                </div>
+            </div>
+        `;
+        
+        resultDiv.classList.add('show');
+    }
+    
+    // Permitir calcular ao pressionar Enter
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') calculate();
+        });
+    });
+</script>
+```
+
+</body>
+</html>
